@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UDL Student Avatar Cards — Accessible v2</title>
+  <meta name="description" content="Interactive UDL avatar cards with WCAG-aligned features, keyboard support, local notes, and import/export." />
+
+  <style>
+    /* ---------- Base / Reset ---------- */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      /* single-color page background as requested */
+      background: #f3f6fb; /* soft, neutral blue-gray */
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 12px; }
+    h1 { font-size: 2rem; margin: 0 0 6px; }
+    .subtitle { color: #475569; margin-bottom: 8px; }
+
+    /* ---------- Compact Quick steps (subtle) ---------- */
+    .quick-steps-compact {
+      display: inline-flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin: 8px 0 12px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+    .quick-step-compact {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding:6px 10px;
+      border-radius:6px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(15,23,42,0.04);
+    }
+    .quick-step-compact .num {
+      display:inline-grid;
+      place-items:center;
+      width:26px;
+      height:26px;
+      border-radius:6px;
+      color:#fff;
+      font-weight:700;
+      font-size:0.85rem;
+      background:#2563eb;
+      flex-shrink:0;
+    }
+    .quick-step-compact .label { font-weight:600; margin-right:6px; }
+    .quick-step-compact .desc { color:#475569; font-weight:400; }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      margin: 12px 0 8px;
+    }
+    .btn {
+      padding: 10px 16px; border: 2px solid transparent; border-radius: 10px; cursor: pointer; font-weight:700; font-size:15px;
+      background:#fff; color:#0f172a; box-shadow:0 2px 8px rgba(0,0,0,.06);
+    }
+    .btn:hover { box-shadow:0 4px 12px rgba(0,0,0,.08); }
+    .btn:focus-visible { outline: none; border-color: #2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .btn-primary { background:#2563eb; color:#fff; box-shadow:0 2px 8px rgba(37,99,235,.12); }
+    .btn-success { background:#10b981;color:#fff; }
+    .small { padding:8px 12px; font-size:14px; }
+
+    /* ---------- Progress ---------- */
+    .progress { margin: 8px 0 18px; }
+    .progress-info { display:flex; justify-content:space-between; color:#475569; font-size:0.95rem; }
+    .progress-bar { height:10px; background:#e9eef6; border-radius:6px; overflow:hidden; margin-top:8px; position:relative; }
+    .progress-fill { height:100%; width:0%; background:#2563eb; transition: width .25s ease; }
+
+    /* ---------- Card ---------- */
+    .card-container { perspective:1000px; margin:18px 0 12px; }
+    .card { position:relative; width:100%; min-height:520px; transform-style:preserve-3d; transition: transform .6s; }
+    .card.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position:absolute; inset:0; background:#ffffff; border-radius:14px; padding:28px; box-shadow:0 8px 30px rgba(16,24,40,.06);
+      backface-visibility: hidden; overflow:auto;
+    }
+    .card-back { transform: rotateY(180deg); }
+
+    .card-header { display:flex; justify-content:space-between; align-items:center; border-radius:12px; padding:14px; margin-bottom:16px; color:#fff; }
+    .card-header h2 { margin:0; font-size:1.5rem; }
+    .card-header p { margin:6px 0 0; opacity:.95; font-size:0.95rem; }
+
+    section { margin: 12px 0 16px; }
+    h3 { margin:0 0 8px; font-size:1.15rem; color:#0f172a; }
+    .narrative { background:#f8fafc; padding:12px; border-radius:10px; border-left:4px solid #2563eb; color:#334155; }
+
+    textarea { width:100%; min-height:100px; resize:vertical; padding:10px; font: inherit; border-radius:10px; border:2px solid #e1e7f2; }
+    textarea:focus-visible { outline: none; border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.08); }
+
+    ul { list-style:none; padding:0; margin:0; }
+    li { display:flex; gap:12px; margin:8px 0; align-items:flex-start; }
+    .number { width:28px; height:28px; border-radius:999px; display:grid; place-items:center; font-weight:800; font-size:12px; color:#fff; flex-shrink:0; }
+    .dot { font-weight:900; font-size:18px; line-height:1; color:#0f172a; }
+
+    .export-controls { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:10px 0 20px; }
+
+    /* ---------- How to Use box (styled to match the provided image) ---------- */
+    .instructions {
+      background: #eef6ff;           /* pale blue paper */
+      border: 1px solid #cfe6ff;    /* subtle blue border */
+      border-radius: 14px;
+      padding: 30px 36px;
+      margin: 12px auto 18px;
+      color: #123070;
+      /* center and align width with card */
+      width: calc(100% - 56px);
+      max-width: 820px;
+      box-shadow: none;
+    }
+    .instructions h3 {
+      color: #123070;
+      font-size: 28px;
+      margin: 0 0 18px;
+      font-weight: 800;
+    }
+    .instructions ol {
+      margin: 0;
+      padding-left: 18px;
+      list-style-position: outside;
+    }
+    .instructions ol > li {
+      font-size: 18px;
+      margin: 12px 0;
+      line-height: 1.6;
+      font-weight: 400; /* changed to normal weight (not bold) */
+    }
+    .instructions ol > li::marker {
+      color: #123070;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .instructions p.small { margin: 8px 0 0; color: #475569; font-weight: 400; font-size: 15px; }
+
+    input[type="file"] { display:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    /* ---------- Embed helper ---------- */
+    .embed-panel { display:flex; gap:8px; align-items:center; margin-top:12px; }
+    .embed-code { width:300px; max-width:60vw; padding:8px; border-radius:8px; border:1px solid #cbd5e1; font-family: monospace; font-size:13px; background:#fff; }
+    .muted { color:#6b7280; font-size:0.9rem; }
+
+    /* ---------- Motion safety ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card.flipped { transform: none; }
+    }
+
+    /* ---------- Print styles ---------- */
+    @media print {
+      body { background: #fff; padding:0; }
+      header, .controls, .progress, .export-controls, .embed-panel, .quick-steps-compact { display:none !important; }
+      .container { max-width:none; margin:0; padding:0; }
+      .card-container { perspective:none; }
+      .card { transform: none !important; }
+      .card-face { position: static; box-shadow:none; page-break-inside: avoid; }
+      .card-back { transform: none; }
+      .instructions { display:none !important; }
+    }
+
+    @media (max-width:768px) {
+      h1 { font-size:1.5rem; }
+      .card-face { padding:16px; }
+      .controls { flex-direction:column; align-items:stretch; }
+      .btn { width:100%; }
+      .instructions { width: calc(100% - 40px); padding:20px; }
+      .instructions h3 { font-size:22px; }
+      .instructions ol > li { font-size:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <header>
+      <h1 id="app-title">UDL Student Avatar Cards</h1>
+      <p class="subtitle">Interactive learning tool for Universal Design for Learning</p>
+
+      <!-- Subtle orientation: kept but minimal -->
+      <div class="quick-steps-compact" aria-hidden="false" role="list">
+        <div class="quick-step-compact" role="listitem" aria-label="Step 1 Read">
+          <div class="num" aria-hidden="true">1</div>
+          <div><span class="label">Read</span><div class="desc">Review the student's narrative</div></div>
+        </div>
+        <div class="quick-step-compact" role="listitem" aria-label="Step 2 Reflect">
+          <div class="num" style="background:#14b8a6" aria-hidden="true">2</div>
+          <div><span class="label">Reflect</span><div class="desc">Add notes in the text boxes</div></div>
+        </div>
+        <div class="quick-step-compact" role="listitem" aria-label="Step 3 Compare">
+          <div class="num" style="background:#f59e0b" aria-hidden="true">3</div>
+          <div><span class="label">Compare</span><div class="desc">Flip to see suggested supports</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls" aria-label="Card controls">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn small" id="prevBtn" type="button" title="Previous card">← Previous</button>
+        <button class="btn btn-primary small" id="flipBtn" type="button" aria-pressed="false" aria-controls="card" aria-label="Flip the card to reveal guidance">Flip Card</button>
+        <button class="btn small" id="nextBtn" type="button" title="Next card">Next →</button>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-success small" id="printBtn" type="button" title="Print all cards">Print</button>
+        <button class="btn small" id="embedBtn" type="button" title="Get embed code">Embed</button>
+      </div>
+    </div>
+
+    <div class="progress" aria-live="polite">
+      <div class="progress-info">
+        <span id="progress-text">Card 1 of 8</span>
+        <span id="student-name" aria-live="polite">Alex</span>
+      </div>
+      <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="card-container" role="region" aria-labelledby="cardTitleFront" aria-describedby="cardHelp">
+      <p id="cardHelp" class="sr-only">This is a two-sided flip card. Use the Flip Card button, or press Enter/Space while focused on the card, to view either side. Use the Previous and Next buttons or arrow keys to change cards.</p>
+      <div class="card" id="card" tabindex="0" role="group" aria-label="UDL avatar card">
+        <div class="card-face card-front" id="card-front" aria-labelledby="cardTitleFront"></div>
+        <div class="card-face card-back" id="card-back" aria-labelledby="cardTitleBack" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- How to Use box styled simply and centered (matches the example) -->
+    <div id="howto" class="instructions" role="note" aria-label="How to use these cards">
+      <h3>How to Use</h3>
+
+      <ol>
+        <li>1. Read the student's narrative on the front of the card</li>
+        <li>2. Fill in your thoughts about their participation needs and design ideas</li>
+        <li>3. Click "Flip Card" to see the complete information</li>
+        <li>4. Compare your responses with the provided solutions</li>
+        <li>5. Use the navigation buttons to explore all student avatars</li>
+        <li>6. Export your responses to save your work</li>
+      </ol>
+
+      <p class="small" aria-hidden="true">Tips: use keyboard arrows to navigate and Enter/Space to flip while the card is focused.</p>
+    </div>
+
+    <div class="export-controls" aria-label="Save or load your notes">
+      <button class="btn btn-success" id="exportBtn" type="button">Save responses (JSON)</button>
+      <label class="btn btn-primary" for="importFile" role="button">Load responses (JSON)</label>
+      <input id="importFile" type="file" accept=".json,application/json" aria-label="Import saved responses JSON" />
+      <button class="btn" id="copyNotesBtn" type="button" title="Copy saved notes as JSON to clipboard">Copy notes (clipboard)</button>
+    </div>
+
+    <div class="embed-panel" aria-hidden="false">
+      <div class="muted">Embed iframe (click to copy):</div>
+      <input class="embed-code" id="embedCode" readonly aria-label="Embed iframe code" />
+      <button class="btn small" id="copyEmbedBtn" title="Copy embed code">Copy</button>
+    </div>
+
+  </div>
+
+  <noscript>
+    <p>JavaScript is required for interactivity. For a static, printable set of cards, enable JavaScript or export the print view from a device with JavaScript enabled.</p>
+  </noscript>
+
+  <script>
+    /* ===== Data (unchanged content) ===== */
+    const students = [
+      { name: "Alex", subtitle: "Student who is blind or has low vision", story: "As a student who is blind, I rely on a screen reader to access my university's online learning platform. When lecture notes are provided as inaccessible PDFs or important images do not have descriptions, my screen reader cannot access the information I need. Videos without captions make it difficult for me to follow along, and cluttered website layouts add to my frustration by making it hard to navigate. I often feel overwhelmed and isolated, struggling to keep up with my coursework and missing valuable learning opportunities.", needs: ["Screen reader-compatible materials", "Text descriptions for images", "Captioned videos", "Simplified and consistent layouts"], ideas: ["Provide alt text for all images", "Ensure PDFs are tagged and accessible", "Use captions and transcripts for videos", "Design clean, navigable layouts"], color: "#2563eb", iconText: "LV", iconBg: "#dbeafe" },
+      { name: "Belle", subtitle: "Student who does not identify as disabled, but faces digital barriers", story: "As a first-year student who does not identify as having a disability, I have still faced my own challenges navigating our online learning platform. The homepage is overcrowded, which makes it difficult for me to find my courses. Each instructor uses a different format for their materials, leaving me confused. The discussion forums are hard to engage with, and I often miss new posts. Lengthy video lectures without summaries make it challenging for me to retain information. These issues have left me frustrated and stressed, impacting my motivation to learn.", needs: ["Consistent course layouts", "Summaries for video lectures", "Clear navigation", "Organized discussion forums"], ideas: ["Use consistent formatting across courses", "Provide video summaries", "Simplify homepage layout", "Highlight new forum posts"], color: "#7c3aed", iconText: "DB", iconBg: "#f3e8ff" },
+      { name: "Jasmin", subtitle: "Student from an Indigenous community", story: "As a student from an Indigenous community, I feel most connected to learning when my experiences, values, and land are reflected in our class. Sometimes, the digital content and activities do not include Indigenous voices or ways of knowing, making it difficult to see myself in the curriculum. Group projects that encourage collaboration and storytelling create a space where I can share, but I feel disconnected when technology or assignments ignore cultural context. I wish more of our digital assignments honored community, oral histories, and land-based learning.", needs: ["Culturally relevant content", "Opportunities for storytelling", "Collaborative group work", "Recognition of Indigenous knowledge"], ideas: ["Include Indigenous perspectives in materials", "Support oral and land-based learning", "Use collaborative digital tools", "Honor cultural context in assignments"], color: "#f59e0b", iconText: "IN", iconBg: "#fef3c7" },
+      { name: "Sam", subtitle: "Student who is an English language learner", story: "As a student who is new to Canada, I am still learning English. I often need more time to process information in class and sometimes feel lost with new technical words or instructions that are only in English. I can share my ideas best when I have access to visual supports, simplified instructions, and the opportunity to use multimedia or my first language. When activities are not accessible in various formats, or when classmates do not understand my background, I feel isolated and hesitate to participate.", needs: ["Simplified instructions", "Visual supports", "Multilingual options", "Extra time for processing"], ideas: ["Provide instructions in multiple formats", "Use visuals to support text", "Allow use of first language", "Offer extended time for tasks"], color: "#10b981", iconText: "EL", iconBg: "#d1fae5" },
+      { name: "Taylor", subtitle: "Student who is Deaf or hard of hearing", story: "As a student who is Deaf, I use hearing aids and sometimes rely on sign language, depending on the environment. In class, it is difficult for me to follow along when videos lack captions or when important instructions are only provided verbally. Visual cues, clear written instructions, and platforms with captioning make learning much more accessible. In physical education, demonstrations and visual signals are essential for my participation and sense of belonging.", needs: ["Captioned videos", "Written instructions", "Visual cues", "Accessible physical education activities"], ideas: ["Use captions for all videos", "Provide instructions in writing", "Incorporate visual signals", "Ensure PE activities are inclusive"], color: "#14b8a6", iconText: "DH", iconBg: "#ccfbf1" },
+      { name: "Chris", subtitle: "Student with a physical disability", story: "As a student who uses a wheelchair and adaptive technology, I need digital platforms and physical spaces to be free of barriers. Sometimes, I am excluded from group work when tools are mouse-only or when physical spaces are not accessible. I enjoy learning and contributing using keyboard shortcuts or voice-to-text options. In physical education, I participate fully with adapted activities and alternative options, but inflexible environments can make me feel left out.", needs: ["Barrier-free digital platforms", "Keyboard and voice access", "Accessible group work tools", "Adapted physical education activities"], ideas: ["Ensure compatibility with adaptive tech", "Support keyboard navigation", "Offer voice-to-text options", "Design inclusive PE environments"], color: "#f43f5e", iconText: "PD", iconBg: "#ffe4e6" },
+      { name: "Jordan", subtitle: "Student with a mental health disability", story: "As a student who lives with anxiety, I find group projects, public presentations, or sudden changes in schedule very overwhelming. I participate best when I have clear timelines, the option to contribute privately, and chances to reflect before responding. I often need breaks or quieter environments, especially in physical education or during digital storytelling, where performance pressure can increase my anxiety. When activities recognize mental health and offer choices, I feel safer and more motivated to participate.", needs: ["Clear timelines", "Private contribution options", "Quiet environments", "Flexible participation formats"], ideas: ["Provide clear schedules", "Allow private submissions", "Offer quiet spaces", "Design flexible activities"], color: "#6366f1", iconText: "MH", iconBg: "#e0e7ff" },
+      { name: "Riley", subtitle: "Student with a cognitive processing disability", story: "As a student with a cognitive disability, I need instructions that are broken down step-by-step and provided both visually and in writing. When digital materials are long and unstructured, I struggle to keep up or remember what to do next. I learn best when I can review content multiple times, use organizers, icons, and work at my own pace. In class or physical education, I benefit from repeated routines, examples, and opportunities to ask for clarification and support.", needs: ["Step-by-step instructions", "Visual and written formats", "Organizers and icons", "Flexible pacing"], ideas: ["Break down instructions clearly", "Use visual aids", "Provide structured materials", "Allow self-paced learning"], color: "#ea580c", iconText: "CP", iconBg: "#fed7aa" },
+    ];
+
+    /* ===== State ===== */
+    let currentIndex = 0;
+    let isFlipped = false;
+    let userNotes = JSON.parse(localStorage.getItem('udl_avatar_notes') || '{}');
+
+    // Elements
+    const cardEl = document.getElementById('card');
+    const frontEl = document.getElementById('card-front');
+    const backEl  = document.getElementById('card-back');
+    const progressTextEl = document.getElementById('progress-text');
+    const studentNameEl = document.getElementById('student-name');
+    const progressFillEl = document.getElementById('progress-fill');
+
+    const flipBtn = document.getElementById('flipBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const printBtn = document.getElementById('printBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importFile = document.getElementById('importFile');
+    const embedBtn = document.getElementById('embedBtn');
+    const embedCodeEl = document.getElementById('embedCode');
+    const copyEmbedBtn = document.getElementById('copyEmbedBtn');
+    const copyNotesBtn = document.getElementById('copyNotesBtn');
+    const goToCardsBtn = document.getElementById('goToCards');
+
+    const exportFileName = 'udl-avatar-cards-responses.json';
+
+    /* ===== Utilities ===== */
+    function saveToStorage() {
+      localStorage.setItem('udl_avatar_notes', JSON.stringify(userNotes));
+      postMessageToParent({ type: 'udl-notes-saved', payload: { index: currentIndex }});
+    }
+
+    function saveNote(field, value) {
+      if (!userNotes[currentIndex]) userNotes[currentIndex] = {};
+      userNotes[currentIndex][field] = value;
+      saveToStorage();
+      postMessageToParent({ type: 'udl-note-updated', payload: { index: currentIndex, notes: userNotes[currentIndex] }});
+    }
+
+    /* Render card content (unique IDs to avoid duplicates) */
+    function renderCard() {
+      const s = students[currentIndex];
+      const notes = userNotes[currentIndex] || { participation: '', design: '', reflection: '' };
+
+      frontEl.innerHTML = `
+        <div class="card-header" style="background:${s.color}">
+          <div>
+            <h2 id="cardTitleFront" tabindex="-1">${escapeHtml(s.name)}</h2>
+          </div>
+        </div>
+
+        <section>
+          <h3>Narrative</h3>
+          <div class="narrative"><p>${escapeHtml(s.story)}</p></div>
+        </section>
+
+        <section>
+          <h3>Participation Needs</h3>
+          <label class="sr-only" for="participation-${currentIndex}">Your notes on participation needs for ${escapeHtml(s.name)}</label>
+          <textarea id="participation-${currentIndex}" placeholder="Reflect on the participation needs for this student…">${escapeHtml(notes.participation || '')}</textarea>
+        </section>
+
+        <section>
+          <h3>Design Ideas (UDL/WCAG Supports)</h3>
+          <label class="sr-only" for="design-${currentIndex}">Your design ideas to support ${escapeHtml(s.name)}</label>
+          <textarea id="design-${currentIndex}" placeholder="Write your design ideas to support this student…">${escapeHtml(notes.design || '')}</textarea>
+        </section>
+
+        <section>
+          <h3>Personal Notes / Reflection</h3>
+          <label class="sr-only" for="reflection-${currentIndex}">Your reflections for ${escapeHtml(s.name)}</label>
+          <textarea id="reflection-${currentIndex}" placeholder="Add your personal reflections and notes…">${escapeHtml(notes.reflection || '')}</textarea>
+        </section>
+      `;
+
+      backEl.innerHTML = `
+        <div class="card-header" style="background:${s.color}">
+          <div>
+            <h2 id="cardTitleBack" tabindex="-1">${escapeHtml(s.name)}</h2>
+            <p>${escapeHtml(s.subtitle)}</p>
+          </div>
+        </div>
+
+        <section>
+          <h3>Narrative</h3>
+          <div class="narrative"><p>${escapeHtml(s.story)}</p></div>
+        </section>
+
+        <section>
+          <h3>Participation Needs</h3>
+          <ul>
+            ${s.needs.map((need,i) => `<li><span class="number" style="background:${s.color}">${i+1}</span><span>${escapeHtml(need)}</span></li>`).join('')}
+          </ul>
+        </section>
+
+        <section>
+          <h3>Design Ideas (UDL/WCAG Supports)</h3>
+          <ul>
+            ${s.ideas.map(idea => `<li><span class="dot">•</span><span>${escapeHtml(idea)}</span></li>`).join('')}
+          </ul>
+        </section>
+      `;
+
+      // Progress
+      progressTextEl.textContent = `Card ${currentIndex + 1} of ${students.length}`;
+      studentNameEl.textContent = s.name;
+      progressFillEl.style.width = `${((currentIndex + 1) / students.length) * 100}%`;
+
+      // Wire inputs
+      setTimeout(() => {
+        const part = document.getElementById(`participation-${currentIndex}`);
+        const des  = document.getElementById(`design-${currentIndex}`);
+        const refl = document.getElementById(`reflection-${currentIndex}`);
+        if (part) part.addEventListener('input', (e) => saveNote('participation', e.target.value));
+        if (des)  des.addEventListener('input', (e) => saveNote('design', e.target.value));
+        if (refl) refl.addEventListener('input', (e) => saveNote('reflection', e.target.value));
+      }, 0);
+
+      // Update aria-hidden states for screen readers
+      frontEl.setAttribute('aria-hidden', String(isFlipped));
+      backEl.setAttribute('aria-hidden', String(!isFlipped));
+
+      // announce / notify parent
+      announce(`Showing ${s.name}. Card ${currentIndex + 1} of ${students.length}.`);
+      postMessageToParent({ type: 'udl-state', payload: { currentIndex, isFlipped, studentName: s.name }});
+
+      updateEmbedInput();
+      postHeight();
+    }
+
+    /* Escape helper to avoid injecting HTML from data */
+    function escapeHtml(text) {
+      if (text == null) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      cardEl.classList.toggle('flipped', isFlipped);
+      flipBtn.setAttribute('aria-pressed', String(isFlipped));
+      frontEl.setAttribute('aria-hidden', String(isFlipped));
+      backEl.setAttribute('aria-hidden', String(!isFlipped));
+      setTimeout(() => {
+        const target = isFlipped ? document.getElementById('cardTitleBack') : document.getElementById('cardTitleFront');
+        if (target) target.focus?.();
+      }, 10);
+      postMessageToParent({ type: 'udl-state', payload: { currentIndex, isFlipped }});
+      postHeight();
+    }
+
+    function nextCard() {
+      currentIndex = (currentIndex + 1) % students.length;
+      isFlipped = false; cardEl.classList.remove('flipped');
+      renderCard();
+      updateUrlHash();
+    }
+
+    function prevCard() {
+      currentIndex = (currentIndex - 1 + students.length) % students.length;
+      isFlipped = false; cardEl.classList.remove('flipped');
+      renderCard();
+      updateUrlHash();
+    }
+
+    // Export / Import
+    function exportData() {
+      const dataStr = JSON.stringify(userNotes, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = exportFileName; a.click();
+      URL.revokeObjectURL(url);
+      postMessageToParent({ type: 'udl-export', payload: { filename: exportFileName, size: dataStr.length }});
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          userNotes = parsed || {};
+          saveToStorage();
+          renderCard();
+          alert('Responses loaded.');
+          postMessageToParent({ type: 'udl-imported', payload: { success: true }});
+        } catch (err) {
+          alert('Could not load JSON. Please check the file.');
+          postMessageToParent({ type: 'udl-imported', payload: { success: false, message: 'Invalid JSON' }});
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function copyNotesToClipboard() {
+      const text = JSON.stringify(userNotes, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Notes copied to clipboard.');
+        }, () => {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        alert('Notes copied to clipboard.');
+      } catch (err) {
+        alert('Could not copy to clipboard.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Accessibility utilities
+    const live = document.createElement('div');
+    live.setAttribute('aria-live', 'polite');
+    live.setAttribute('class', 'sr-only');
+    document.body.appendChild(live);
+    function announce(msg){ live.textContent = msg; }
+
+    // URL (hash or ?card=)
+    function updateUrlHash(){ location.hash = String(currentIndex + 1); }
+    function initFromHashOrQuery(){
+      const urlParams = new URLSearchParams(location.search);
+      const q = urlParams.get('card');
+      if (q) {
+        const n = parseInt(q, 10);
+        if (!isNaN(n) && n >= 1 && n <= students.length) { currentIndex = n - 1; return; }
+      }
+      const h = location.hash.replace('#','');
+      const n = parseInt(h, 10);
+      if (!isNaN(n) && n >= 1 && n <= students.length) { currentIndex = n - 1; }
+    }
+
+    // Keyboard bindings & buttons
+    prevBtn.addEventListener('click', prevCard);
+    nextBtn.addEventListener('click', nextCard);
+    flipBtn.addEventListener('click', flipCard);
+    printBtn.addEventListener('click', () => window.print());
+
+    exportBtn?.addEventListener('click', exportData);
+    importFile.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) importData(e.target.files[0]);
+    });
+
+    copyNotesBtn.addEventListener('click', copyNotesToClipboard);
+
+    cardEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); flipCard();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault(); nextCard();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault(); prevCard();
+      }
+    });
+
+    // Go to cards (if present)
+    const goToCards = document.getElementById('goToCards');
+    if (goToCards) goToCards.addEventListener('click', () => {
+      document.getElementById('card')?.focus?.();
+    });
+
+    // Embed code support
+    function updateEmbedInput() {
+      const href = location.href.split('#')[0].split('?')[0];
+      const snippet = `<iframe src="${href}" title="UDL Avatar Cards" width="900" height="600" style="border:0;" loading="lazy" allowfullscreen></iframe>`;
+      const el = document.getElementById('embedCode');
+      if (el) el.value = snippet;
+    }
+    const embedBtnEl = document.getElementById('embedBtn');
+    if (embedBtnEl) {
+      embedBtnEl.addEventListener('click', () => {
+        updateEmbedInput();
+        document.getElementById('embedCode')?.select?.();
+      });
+    }
+    const copyEmbedBtnEl = document.getElementById('copyEmbedBtn');
+    if (copyEmbedBtnEl) {
+      copyEmbedBtnEl.addEventListener('click', () => {
+        const code = document.getElementById('embedCode')?.value || '';
+        if (!code) updateEmbedInput();
+        fallbackCopy(code);
+        alert('Embed code copied.');
+      });
+    }
+
+    // Simple postMessage API for embedding hosts (Canvas, slides, parent frames)
+    function postMessageToParent(msg) {
+      try {
+        parent.postMessage({ source: 'udl-avatar-cards', ...msg }, '*');
+      } catch (e) { /* ignore */ }
+    }
+
+    window.addEventListener('message', (ev) => {
+      const data = ev.data || {};
+      const type = data.type || data;
+      switch (type) {
+        case 'udl-next': nextCard(); break;
+        case 'udl-prev': prevCard(); break;
+        case 'udl-flip': flipCard(); break;
+        case 'udl-goto': {
+          const idx = (data.payload && (data.payload.index ?? data.payload.card)) ?? null;
+          if (idx != null) {
+            const i = Number(idx);
+            if (!Number.isNaN(i)) {
+              currentIndex = (i >= 1 && i <= students.length) ? i - 1 : Math.max(0, Math.min(students.length - 1, i));
+              isFlipped = false;
+              cardEl.classList.remove('flipped');
+              renderCard();
+              updateUrlHash();
+            }
+          }
+          break;
+        }
+        case 'udl-get-notes':
+          postMessageToParent({ type: 'udl-notes', payload: { notes: userNotes }}); break;
+        case 'udl-set-notes':
+          if (data.payload && data.payload.notes) { userNotes = data.payload.notes; saveToStorage(); renderCard(); }
+          break;
+        case 'udl-export': exportData(); break;
+        case 'udl-resize':
+          if (data.payload && data.payload.height) {
+            const h = data.payload.height;
+            document.documentElement.style.height = typeof h === 'number' ? `${h}px` : h;
+          }
+          break;
+        default: break;
+      }
+    });
+
+    // Auto-resize: post height to parent so embedding host can adjust iframe
+    let resizeTimer = null;
+    function postHeight() {
+      const height = document.documentElement.scrollHeight;
+      postMessageToParent({ type: 'udl-height', payload: { height }});
+    }
+    const debouncedPostHeight = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(postHeight, 150);
+    };
+    new MutationObserver(debouncedPostHeight).observe(document.body, { childList:true, subtree:true, characterData:true });
+    window.addEventListener('resize', debouncedPostHeight);
+    setInterval(postHeight, 2000);
+
+    // announce to SR and parent on load
+    function init() {
+      initFromHashOrQuery();
+      renderCard();
+      announce(`Loaded. Showing ${students[currentIndex].name}. Card ${currentIndex+1} of ${students.length}.`);
+      postMessageToParent({ type: 'udl-ready', payload: { total: students.length, currentIndex }});
+      updateEmbedInput();
+    }
+
+    // Initialize
+    init();
+
+    // Expose minimal global for debugging when opened outside embed
+    window.udlAvatar = {
+      goto: (n) => { currentIndex = Math.max(0, Math.min(students.length-1, n)); renderCard(); },
+      getNotes: () => JSON.parse(JSON.stringify(userNotes)),
+      setNotes: (n) => { userNotes = n || {}; saveToStorage(); renderCard(); }
+    };
+  </script>
+</body>
+</html>
