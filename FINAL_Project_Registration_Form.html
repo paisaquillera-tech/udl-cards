@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Registration Form</title>
+    <style>
+        body {
+            font-family: 'Calibri', Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #f5f5f5;
+        }
+        
+        .form-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #002145;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #002145;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 15px;
+            font-family: 'Calibri', Arial, sans-serif;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0055B7;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .required {
+            color: #d04c4c;
+            margin-left: 3px;
+        }
+        
+        .helper-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .section-header {
+            background-color: #f0f0f0;
+            padding: 12px 15px;
+            margin: 30px 0 20px 0;
+            border-left: 4px solid #0055B7;
+            font-weight: 600;
+            color: #002145;
+            font-size: 18px;
+        }
+        
+        .button-group {
+            margin-top: 35px;
+            text-align: center;
+        }
+        
+        button {
+            background-color: #0055B7;
+            color: white;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #002145;
+        }
+        
+        .form-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .character-count {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Project Registration Form</h1>
+        <p class="subtitle">Pacific Education Consortium - Digital Initiatives</p>
+        
+        <form id="projectForm">
+            
+            <!-- PROJECT INFORMATION SECTION -->
+            <div class="section-header">Project Information</div>
+            
+            <div class="form-group">
+                <label for="projectName">
+                    Project Name <span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="projectName" 
+                    name="projectName" 
+                    placeholder="Enter the project name"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="organization">
+                    Lead Organization <span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="organization" 
+                    name="organization" 
+                    placeholder="Enter the organization name"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="startDate">
+                    Project Start Date
+                </label>
+                <input 
+                    type="text" 
+                    id="startDate" 
+                    name="startDate" 
+                    placeholder="e.g., March 1, 2026"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="duration">
+                    Project Duration
+                </label>
+                <input 
+                    type="text" 
+                    id="duration" 
+                    name="duration" 
+                    placeholder="e.g., 18 months"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="description">
+                    Project Description <span class="required">*</span>
+                </label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Brief description of the project"
+                    required
+                ></textarea>
+                <div class="character-count">
+                    <span id="charCount">0</span> characters
+                </div>
+            </div>
+            
+            <!-- CONTACT INFORMATION SECTION -->
+            <div class="section-header">Contact Information</div>
+            
+            <div class="form-group">
+                <label for="projectLead">
+                    Project Lead
+                </label>
+                <input 
+                    type="text" 
+                    id="projectLead" 
+                    name="projectLead" 
+                    placeholder="Name and title"
+                >
+                <p class="helper-text">Person responsible for project management</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="contactName">
+                    Contact Name
+                </label>
+                <input 
+                    type="text" 
+                    id="contactName" 
+                    name="contactName" 
+                    placeholder="Full name"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="contactEmail">
+                    Contact Email
+                </label>
+                <input 
+                    type="text" 
+                    id="contactEmail" 
+                    name="contactEmail" 
+                    placeholder="email@example.org"
+                >
+                <p class="helper-text">Primary email for project communication</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="contactPhone">
+                    Contact Phone
+                </label>
+                <input 
+                    type="text" 
+                    id="contactPhone" 
+                    name="contactPhone" 
+                    placeholder="(604) 555-1234"
+                >
+                <p class="helper-text">Primary phone number for project</p>
+            </div>
+            
+            <!-- TEAM INFORMATION SECTION -->
+            <div class="section-header">Team Information (Optional)</div>
+            
+            <div class="form-group">
+                <label for="teamMembers">
+                    Key Team Members
+                </label>
+                <textarea 
+                    id="teamMembers" 
+                    name="teamMembers" 
+                    placeholder="Names and roles of key personnel"
+                    style="min-height: 80px;"
+                ></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button type="submit">Submit Registration</button>
+            </div>
+            
+            <div class="form-footer">
+                <p><strong>Note:</strong> Fields marked with <span class="required">*</span> are required.</p>
+                <p>For assistance, contact: registration@pacificedu.org</p>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        // Character counter for description
+        const descriptionField = document.getElementById('description');
+        const charCount = document.getElementById('charCount');
+        
+        descriptionField.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+        
+        // Form submission handler (for demo purposes)
+        document.getElementById('projectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Form submitted! (This is a demo - no data is actually sent)');
+        });
+    </script>
+</body>
+</html>
